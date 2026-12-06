@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "Realtime FC Online Draft Picker Backend",
   "main": "server.js",
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "scripts": {
     "start": "node server.js",
     "dev": "tsx watch src/server.ts",
