@@ -10,6 +10,7 @@
     "start": "node server.js",
     "dev": "tsx watch src/server.ts",
     "build": "tsc -p tsconfig.build.json",
+    "postinstall": "npm run build",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "smoke:players": "tsx src/scripts/generateSmokeRosters.ts",
     "sync:players": "tsx src/scripts/syncPlayers.ts",
