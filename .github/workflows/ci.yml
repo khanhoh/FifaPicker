@@ -49,3 +49,59 @@ jobs:
 
       - name: Run browser E2E tests
         run: npm run test:e2e
+
+  deploy:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check if runtime files changed
+        id: changes
+        run: |
+          BEFORE="${{ github.event.before }}"
+          if [ -z "$BEFORE" ] || echo "$BEFORE" | grep -qE '^0+$' || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            CHANGED_FILES=$(git diff-tree --no-commit-id --name-only -r "${{ github.sha }}")
+          else
+            CHANGED_FILES=$(git diff --name-only "$BEFORE" "${{ github.sha }}")
+          fi
+
+          echo "Changed files in push:"
+          echo "$CHANGED_FILES"
+
+          SHOULD_DEPLOY="false"
+          while IFS= read -r file; do
+            [ -z "$file" ] && continue
+            case "$file" in
+              *.md|*.test.ts|*.test.tsx|*.test.js|*.test.mjs)
+                continue
+                ;;
+              client/*|server/*|shared/*|Workbook1.xlsx|package.json|package-lock.json)
+                SHOULD_DEPLOY="true"
+                break
+                ;;
+            esac
+          done <<< "$CHANGED_FILES"
+
+          echo "should_deploy=$SHOULD_DEPLOY" >> "$GITHUB_OUTPUT"
+
+      - name: Trigger Render Deploy Hook
+        if: steps.changes.outputs.should_deploy == 'true'
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "::warning::RENDER_DEPLOY_HOOK_URL secret is not set; skipping Render deploy."
+            exit 0
+          fi
+          status=$(curl -sS -o /dev/null -w "%{http_code}" -X POST "$RENDER_DEPLOY_HOOK_URL")
+          if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then
+            echo "Render deploy hook failed with HTTP $status"
+            exit 1
+          fi
+          echo "Triggered Render deploy hook (HTTP $status)"
