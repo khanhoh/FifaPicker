@@ -5,15 +5,29 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node server.js",
-    "smoke:players": "node scripts/generateSmokeRosters.js",
-    "test": "node --test"
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "smoke:players": "tsx src/scripts/generateSmokeRosters.ts",
+    "sync:players": "tsx src/scripts/syncPlayers.ts",
+    "test": "tsx --test src/*.test.ts",
+    "test:integration": "tsx --test src/integration/*.test.ts"
   },
   "dependencies": {
     "axios": "^1.7.9",
     "cors": "^2.8.5",
     "express": "^4.21.2",
+    "express-rate-limit": "^8.7.5",
     "socket.io": "^4.8.1",
-    "xlsx": "^0.18.5"
+    "xlsx": "^0.18.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.13.10",
+    "socket.io-client": "^4.8.4",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
   }
 }

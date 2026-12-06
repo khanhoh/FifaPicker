@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: fifapicker
+    runtime: node
+    plan: free
+    buildCommand: npm --prefix client install --include=dev && npm --prefix client run build && npm --prefix server install --include=dev && npm --prefix server run build
+    startCommand: cd server && node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: ALLOWED_ORIGIN
+        value: https://fifapicker.onrender.com
