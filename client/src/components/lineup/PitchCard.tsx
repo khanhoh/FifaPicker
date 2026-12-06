@@ -76,7 +76,7 @@ export default function PitchCard({
     >
       {player ? (
         <div className="pointer-events-none relative h-full w-full overflow-visible">
-          <div className={`pointer-events-none absolute left-1/2 top-1/2 h-80 w-[272px] origin-center -translate-x-1/2 -translate-y-1/2 ${compact ? PITCH_PLAYER_CARD_SCALE.compact : PITCH_PLAYER_CARD_SCALE.standard}`}>
+          <div className={`pointer-events-none absolute left-1/2 top-1/2 h-80 w-64 origin-center -translate-x-1/2 -translate-y-1/2 ${compact ? PITCH_PLAYER_CARD_SCALE.compact : PITCH_PLAYER_CARD_SCALE.standard}`}>
             <PlayerCard player={player} variant="lineup" />
           </div>
         </div>

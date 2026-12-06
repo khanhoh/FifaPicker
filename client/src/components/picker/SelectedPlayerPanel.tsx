@@ -26,7 +26,7 @@ export default function SelectedPlayerPanel({
           {selectedPlayer ? (
             <PlayerCard player={selectedPlayer} />
           ) : (
-            <div className="w-56 h-80 rounded-2xl border-2 border-dashed border-slate-700 bg-slate-900/40 flex items-center justify-center text-xs text-slate-500">
+            <div className="w-64 h-80 rounded-2xl border-2 border-dashed border-slate-700 bg-slate-900/40 flex items-center justify-center text-xs text-slate-500">
               Chọn cầu thủ để xem thẻ
             </div>
           )}

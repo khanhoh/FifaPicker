@@ -5,7 +5,7 @@ const SIZE_CLASSES: Record<BadgeSize, string> = {
   xs: 'h-3.5 min-w-5 px-1 text-[8px]',
   sm: 'h-5 min-w-7 px-1.5 text-[10px]',
   md: 'h-7 min-w-10 px-2.5 text-sm',
-  card: 'h-6 min-w-8 px-2 text-xs',
+  card: 'h-6 min-w-[34px] px-1.5 text-sm',
   lg: 'h-10 min-w-14 px-4 text-xl'
 };
 
@@ -45,7 +45,11 @@ export interface EnhancementBadgeProps {
   className?: string;
 }
 
-export default function EnhancementBadge({ level, size = 'md', className = '' }: EnhancementBadgeProps) {
+export default function EnhancementBadge({
+  level,
+  size = 'md',
+  className = ''
+}: EnhancementBadgeProps) {
   const grade = Number(level);
   if (!Number.isFinite(grade) || grade <= 0) return null;
 

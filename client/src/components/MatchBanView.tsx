@@ -60,7 +60,7 @@ function PlayerBanCard({
       disabled={disabled || banned}
       onClick={onClick}
       aria-label={`${banned ? 'Đã ban' : 'Cầu thủ'} ${player.name}`}
-      className={`group relative ${large ? 'h-56 w-[190px]' : 'h-[122px] w-[104px]'} shrink-0 overflow-hidden rounded-xl border bg-transparent text-left shadow-lg transition duration-300 ${
+      className={`group relative ${large ? 'h-[225px] w-[180px]' : 'h-[125px] w-[100px]'} shrink-0 overflow-hidden rounded-xl border bg-transparent text-left shadow-lg transition duration-300 ${
         banned
           ? 'border-red-500 ring-1 ring-red-500/70'
           : disabled

@@ -6,15 +6,40 @@ type CardVariant = 'default' | 'lineup' | 'ban';
 type CardSize = 'default' | 'preview' | 'compact';
 
 const CARD_TEXT_STYLE: CSSProperties = {
-  color: '#f8fafc',
-  WebkitTextStroke: '1.3px rgba(2, 6, 23, 0.95)',
+  color: '#F3E2B3',
+  WebkitTextStroke: '0.85px rgba(10, 12, 16, 0.85)',
   paintOrder: 'stroke fill',
-  textShadow: '0 2px 3px rgba(0, 0, 0, 0.95), 0 0 6px rgba(0, 0, 0, 0.8)'
+  textShadow: '0 2px 4px rgba(0, 0, 0, 0.88), 0 0 6px rgba(0, 0, 0, 0.55)'
 };
 
 const AVATAR_FADE_MASK: CSSProperties = {
   WebkitMaskImage: 'linear-gradient(to bottom, #000 72%, transparent 100%)',
   maskImage: 'linear-gradient(to bottom, #000 72%, transparent 100%)'
+};
+
+// Keep only the outer ornamental frame (outside safe_zone x: 0.14..0.86, y: 0.14..0.88) above the portrait.
+const SAFE_ZONE_BORDER_CLIP: CSSProperties = {
+  clipPath: 'polygon(evenodd, 0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%, 14% 14%, 14% 88%, 86% 88%, 86% 14%, 14% 14%)'
+};
+
+const PLAYER_RENDER_BOUNDS: CSSProperties = {
+  left: '16%',
+  top: '18%',
+  width: '68%',
+  height: '60%'
+};
+
+const OVR_POSITION_BOUNDS: CSSProperties = {
+  left: '22%',
+  top: '19%',
+  maxWidth: '24%'
+};
+
+const NAME_SEASON_BOUNDS: CSSProperties = {
+  left: '18%',
+  bottom: '14%',
+  width: '64%',
+  height: '8%'
 };
 
 const HEXAGON_CLIP_STYLE: CSSProperties = {
@@ -23,49 +48,56 @@ const HEXAGON_CLIP_STYLE: CSSProperties = {
 
 const SIZE_STYLES: Record<CardSize, {
   root: string;
-  leftCol: string;
   ovr: string;
   pos: string;
   fpOuter: string;
   fpInner: string;
   badge: 'card' | 'sm' | 'xs';
   seasonLogo: string;
-  name: string;
+  nameBasePx: number;
+  nameMinPx: number;
 }> = {
   default: {
-    root: 'h-80 w-[272px]',
-    leftCol: 'left-[17%] top-[17.5%] w-[56px]',
-    ovr: 'text-[28px]',
-    pos: 'text-xs',
-    fpOuter: 'mt-1 h-7 w-7 p-[1.5px]',
+    root: 'h-80 w-64',
+    ovr: 'text-[22px]',
+    pos: 'text-[11px]',
+    fpOuter: 'mt-1 h-[26px] w-[26px] p-[1.5px]',
     fpInner: 'text-[11px]',
     badge: 'card',
     seasonLogo: 'h-5 w-5',
-    name: 'text-sm'
+    nameBasePx: 14,
+    nameMinPx: 9.5
   },
   preview: {
-    root: 'h-56 w-[190px]',
-    leftCol: 'left-[17%] top-[17.5%] w-[40px]',
-    ovr: 'text-xl',
-    pos: 'text-[10px]',
-    fpOuter: 'mt-0.5 h-5 w-5 p-[1.5px]',
-    fpInner: 'text-[9px]',
+    root: 'h-[225px] w-[180px]',
+    ovr: 'text-[16px]',
+    pos: 'text-[8.5px]',
+    fpOuter: 'mt-0.5 h-[19px] w-[19px] p-[1.5px]',
+    fpInner: 'text-[8.5px]',
     badge: 'sm',
     seasonLogo: 'h-4 w-4',
-    name: 'text-xs'
+    nameBasePx: 11,
+    nameMinPx: 7.5
   },
   compact: {
-    root: 'h-[122px] w-[104px]',
-    leftCol: 'left-[16%] top-[17%] w-[24px]',
-    ovr: 'text-xs',
-    pos: 'text-[6px]',
-    fpOuter: 'mt-0.5 h-3 w-3 p-[1px]',
-    fpInner: 'text-[6px]',
+    root: 'h-[125px] w-[100px]',
+    ovr: 'text-[9.5px]',
+    pos: 'text-[5.5px]',
+    fpOuter: 'mt-0.5 h-[11px] w-[11px] p-[1px]',
+    fpInner: 'text-[5.5px]',
     badge: 'xs',
     seasonLogo: 'h-3 w-3',
-    name: 'text-[6px]'
+    nameBasePx: 6.5,
+    nameMinPx: 5
   }
 };
+
+function getAutoScaledNameFontSize(name: string, basePx: number, minPx: number): string {
+  const length = Math.max(name.trim().length, 1);
+  if (length <= 11) return `${basePx}px`;
+  const scaled = Math.max(minPx, Number((basePx * (11 / length)).toFixed(2)));
+  return `${scaled}px`;
+}
 
 export interface PlayerCardProps {
   player: Player | null | undefined;
@@ -84,44 +116,24 @@ export default function PlayerCard({ player, size = 'default', className = '' }:
         textShadow: '0 1px 1px rgba(0, 0, 0, 0.95), 0 0 3px rgba(0, 0, 0, 0.8)'
       }
     : CARD_TEXT_STYLE;
+  const nameFontSize = getAutoScaledNameFontSize(player.name, sizeStyle.nameBasePx, sizeStyle.nameMinPx);
 
   return (
     <div className={`${sizeStyle.root} ${className} relative select-none overflow-hidden bg-transparent drop-shadow-2xl`}>
+      {/* Layer 1: Card background (4:5 cover) */}
       {player.cardBackgroundUrl && (
         <img
           src={player.cardBackgroundUrl}
           alt={`Nền thẻ ${player.seasonName || player.season}`}
-          className="pointer-events-none absolute inset-0 h-full w-full object-contain"
+          className="pointer-events-none absolute inset-0 z-[1] h-full w-full object-cover object-center"
           onError={(e) => { e.currentTarget.style.display = 'none'; }}
         />
       )}
 
-      {/* Top-left stack: OVR, Position, and hexagonal FP badge */}
-      <div className={`${sizeStyle.leftCol} absolute z-20 flex flex-col items-center text-center`}>
-        <div style={readableTextStyle} className={`${sizeStyle.ovr} font-digital font-black leading-none tracking-tighter`}>
-          {player.ovr}
-        </div>
-        <div style={readableTextStyle} className={`${sizeStyle.pos} mt-0.5 font-extrabold leading-none tracking-wider`}>
-          {player.pos}
-        </div>
-        <div
-          title={`FP ${player.salary}`}
-          style={HEXAGON_CLIP_STYLE}
-          className={`${sizeStyle.fpOuter} inline-flex items-center justify-center bg-slate-200/90 shadow`}
-        >
-          <div
-            style={HEXAGON_CLIP_STYLE}
-            className={`${sizeStyle.fpInner} flex h-full w-full items-center justify-center bg-[#151e2e] font-digital font-black leading-none text-white`}
-          >
-            {player.salary}
-          </div>
-        </div>
-      </div>
-
-      {/* Portrait offset slightly right to clear the top-left badge stack */}
+      {/* Layer 2: Player portrait clipped inside safe frame bounds with bottom fade */}
       <div
-        style={AVATAR_FADE_MASK}
-        className="pointer-events-none absolute bottom-[25%] left-[24%] right-[13%] top-[20%] z-10 flex items-end justify-center overflow-hidden"
+        style={{ ...PLAYER_RENDER_BOUNDS, ...AVATAR_FADE_MASK }}
+        className="pointer-events-none absolute z-[2] flex items-end justify-center overflow-hidden"
       >
         <img
           src={player.avatarUrl}
@@ -131,16 +143,56 @@ export default function PlayerCard({ player, size = 'default', className = '' }:
         />
       </div>
 
-      {/* Enhancement badge tucked on the left edge directly above the nameplate */}
+      {/* Layer 3: Outer border overlay outside inner safe_zone for depth */}
+      {player.cardBackgroundUrl && (
+        <img
+          src={player.cardBackgroundUrl}
+          alt=""
+          aria-hidden="true"
+          style={SAFE_ZONE_BORDER_CLIP}
+          className="pointer-events-none absolute inset-0 z-[3] h-full w-full object-cover object-center"
+          onError={(e) => { e.currentTarget.style.display = 'none'; }}
+        />
+      )}
+
+      {/* Layer 4a: OVR, Position, and hexagonal FP badge */}
+      <div
+        style={OVR_POSITION_BOUNDS}
+        className="absolute z-[4] flex w-fit flex-col items-center text-center"
+      >
+        <div style={readableTextStyle} className={`${sizeStyle.ovr} font-digital font-black leading-none tracking-[-0.09em]`}>
+          {player.ovr}
+        </div>
+        <div style={readableTextStyle} className={`${sizeStyle.pos} mt-0.5 font-extrabold leading-none tracking-wider`}>
+          {player.pos}
+        </div>
+        <div
+          title={`FP ${player.salary}`}
+          style={HEXAGON_CLIP_STYLE}
+          className={`${sizeStyle.fpOuter} inline-flex items-center justify-center bg-[#F3E2B3]/80 shadow`}
+        >
+          <div
+            style={HEXAGON_CLIP_STYLE}
+            className={`${sizeStyle.fpInner} flex h-full w-full items-center justify-center bg-[#151e2e] font-digital font-black leading-none text-[#F3E2B3]`}
+          >
+            {player.salary}
+          </div>
+        </div>
+      </div>
+
+      {/* Enhancement badge tucked directly above the blue ribbon curve at left: 22% */}
       {player.maxPlus && (
-        <div className="absolute bottom-[29%] left-[17%] z-30">
+        <div className="absolute bottom-[26%] left-[22%] z-[4]">
           <EnhancementBadge level={player.maxPlus} size={sizeStyle.badge} />
         </div>
       )}
 
-      {/* Season + player name bar (no nationality, league, or club badges) */}
-      <div className="absolute inset-x-[15%] top-[73.5%] z-30 text-center">
-        <div className="flex min-w-0 items-center justify-center gap-1.5">
+      {/* Layer 4b: Season logo + auto-scaled player name */}
+      <div
+        style={NAME_SEASON_BOUNDS}
+        className="absolute z-[4] flex items-center justify-center text-center"
+      >
+        <div className="flex min-w-0 max-w-full items-center justify-center gap-1">
           {player.seasonLogoUrl && (
             <img
               src={player.seasonLogoUrl}
@@ -151,8 +203,8 @@ export default function PlayerCard({ player, size = 'default', className = '' }:
             />
           )}
           <div
-            style={readableTextStyle}
-            className={`${sizeStyle.name} truncate font-black tracking-tight`}
+            style={{ ...readableTextStyle, fontSize: nameFontSize }}
+            className="truncate whitespace-nowrap font-black leading-tight tracking-tight"
           >
             {player.name}
           </div>
